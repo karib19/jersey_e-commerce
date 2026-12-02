@@ -1,11 +1,14 @@
 from rest_framework import generics
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
 from rest_framework.generics import RetrieveUpdateAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenBlacklistView
 from rest_framework.throttling import AnonRateThrottle
 
 from .models import User
-from .serializers import RegisterSerializer, CustomTokenObtainPairSerializer, UserProfileSerializer
+from .serializers import RegisterSerializer, CustomTokenObtainPairSerializer, UserProfileSerializer, PasswordChangeSerializer
 
 
 class RegisterRateThrottle(AnonRateThrottle):
@@ -34,6 +37,24 @@ class UserProfileView(RetrieveUpdateAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class PasswordChangeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = PasswordChangeSerializer(
+            data=request.data,
+            context={"request": request},
+        )
+
+        serializer.is_valid(raise_exception=True)
+        serializer.save(instance=request.user)
+
+        return Response(
+            {"detail": "Password changed successfully."},
+            status=status.HTTP_200_OK,
+        )
 
 
 class LogoutView(TokenBlacklistView):
