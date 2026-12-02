@@ -44,12 +44,13 @@ class PasswordChangeView(APIView):
 
     def post(self, request):
         serializer = PasswordChangeSerializer(
+            instance=request.user,
             data=request.data,
             context={"request": request},
         )
 
         serializer.is_valid(raise_exception=True)
-        serializer.save(instance=request.user)
+        serializer.save()
 
         return Response(
             {"detail": "Password changed successfully."},
