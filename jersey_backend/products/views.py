@@ -1,12 +1,12 @@
 from rest_framework import generics
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from django.shortcuts import get_object_or_404
 from accounts.permissions import IsAdminRole
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from django_filters.rest_framework import DjangoFilterBackend
-from .models import Category, Product, ProductVariant
-from .serializers import CategorySerializer, ProductSerializer, AdminProductSerializer, AdminCategorySerializer, AdminProductVariantSerializer
+from .models import Category, Product, ProductVariant, Wishlist
+from .serializers import CategorySerializer, ProductSerializer, AdminProductSerializer, AdminCategorySerializer, AdminProductVariantSerializer, WishlistSerializer
 
 
 class CategoryListView(generics.ListAPIView):
@@ -113,3 +113,31 @@ class AdminProductVariantDetailView(generics.RetrieveUpdateAPIView):
         return ProductVariant.objects.filter(
             product_id=self.kwargs["product_id"]
         ).select_related("product")
+
+
+class WishlistListCreateView(generics.ListCreateAPIView):
+    serializer_class = WishlistSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Wishlist.objects.filter(
+            user=self.request.user
+        ).select_related(
+            "product",
+            "product__category"
+        ).prefetch_related(
+            "product__variants"
+        )
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
+
+
+class WishlistDeleteView(generics.DestroyAPIView):
+    serializer_class = WishlistSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Wishlist.objects.filter(
+            user=self.request.user
+        )

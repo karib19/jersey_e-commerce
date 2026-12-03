@@ -1,7 +1,7 @@
 from django.urls import path
 from .views import  (CategoryListView, ProductListView, ProductDetailView,
 AdminProductListCreateView, AdminProductDetailView, AdminCategoryListCreateView, AdminCategoryDetailView,
-AdminProductVariantListCreateView, AdminProductVariantDetailView)
+AdminProductVariantListCreateView, AdminProductVariantDetailView, WishlistListCreateView, WishlistDeleteView)
 
 
 urlpatterns = [
@@ -14,4 +14,6 @@ urlpatterns = [
     path("admin/categories/<slug:slug>/", AdminCategoryDetailView.as_view(), name="admin-category-detail"),
     path("admin/products/<int:product_id>/variants/",AdminProductVariantListCreateView.as_view(),name="admin-product-variant-list-create"),
     path("admin/products/<int:product_id>/variants/<int:pk>/",AdminProductVariantDetailView.as_view(),name="admin-product-variant-detail"),
+    path("wishlist/",WishlistListCreateView.as_view(),name="wishlist-list-create"),
+    path("wishlist/<int:pk>/",WishlistDeleteView.as_view(),name="wishlist-delete"),
 ]

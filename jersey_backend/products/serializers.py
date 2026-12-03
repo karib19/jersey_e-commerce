@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Category, Product, ProductVariant
+from .models import Category, Product, ProductVariant, Wishlist
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -139,3 +139,43 @@ class AdminProductVariantSerializer(serializers.ModelSerializer):
             "sku",
         ]
         read_only_fields = ["id", "product", "product_name"]
+
+
+
+class WishlistSerializer(serializers.ModelSerializer):
+    product = ProductSerializer(read_only=True)
+
+    product_id = serializers.PrimaryKeyRelatedField(
+        queryset=Product.objects.filter(
+            is_active=True,
+            category__is_active=True
+        ),
+        source="product",
+        write_only=True
+    )
+
+    class Meta:
+        model = Wishlist
+        fields = [
+            "id",
+            "product",
+            "product_id",
+            "created_at",
+        ]
+        read_only_fields = [
+            "id",
+            "created_at",
+        ]
+
+    def validate_product_id(self, value):
+        user = self.context["request"].user
+
+        if Wishlist.objects.filter(
+            user=user,
+            product=value
+        ).exists():
+            raise serializers.ValidationError(
+                "This product is already in your wishlist."
+            )
+
+        return value
